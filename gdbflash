@@ -76,4 +76,4 @@ if [ -n "$gdbserver" ]; then
     eval "autopegdbserver -s $redir &"
 fi
 
-exec gdb-multiarch -n --batch -x "$tmpinit" -e "$gdbfw"
+exec gdb -n --batch -x "$tmpinit" -e "$gdbfw"
