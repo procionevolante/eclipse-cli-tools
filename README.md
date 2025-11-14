@@ -47,6 +47,46 @@ gdbflash
 
 Flash an MCU using gdb and `autopegdbserver`.
 
+ccache_wrapper
+--------------
+
+Script that intercepts the calls to the gcc compiler and "converts" them to
+`ccache` calls.
+Useful on not-so-powerful windows machines that can't afford to recompile
+projects all the time
+
+### The need for this
+
+On Unix-like systems we could write a simple script like the following and
+symlink to it (note that this is for NXP's eclipse-CDT reskin "s32ds"):
+
+```sh
+#!/bin/sh
+
+# directory with compilers for eclipse
+basedir="$HOME/NXP/S32DS.3.5/S32DS/build_tools/gcc_v10.2/gcc-10.2-arm32-eabi/bin"
+
+exec ccache "$basedir/original-$(basename $0)" "$@"
+```
+
+Then rename `arm-none-eabi-gcc` to `original-arm-none-eabi-gcc`
+
+And finally symlink the above script to `arm-none-eabi-gcc`
+
+When eclipse calls `arm-none-eabi-gcc` it will actually call our script which
+will in turn call ccache with the correct parameters.
+
+Problem is _this is not possible in windows_ because all files are recognized
+by their extension.
+
+To solve this problem on windows:
+* the wrapper needs to be an executable
+* we need 1 wrapper per executable, instead of 1 per compiler directory
+
+This repo solves this (very serious) problem for windows and is an experiment
+to see what are the challenges of doing something like this while trying to
+avoid the dreaded windows API.
+
 * * *
 
 copyright
